@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Portal Login</title>
+    <!-- Include SheetJS Library safely via CDN for Excel creation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        /* Base Styling & Eye-Catching Animated Background */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(at 0% 0%, rgba(247, 37, 133, 0.15) 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, rgba(114, 9, 183, 0.2) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(67, 97, 238, 0.2) 0px, transparent 50%),
+                        radial-gradient(at 0% 100%, rgba(76, 201, 240, 0.15) 0px, transparent 50%),
+                        #f8fafc;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark-mode {
+            background: radial-gradient(at 0% 0%, rgba(247, 37, 133, 0.25) 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, rgba(114, 9, 183, 0.3) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(67, 97, 238, 0.25) 0px, transparent 50%),
+                        radial-gradient(at 0% 100%, rgba(76, 201, 240, 0.2) 0px, transparent 50%),
+                        #0b0f19;
+        }
+
+        .sphere {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+        .sphere-1 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            top: -50px;
+            left: -50px;
+        }
+        .sphere-2 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            bottom: -100px;
+            right: -50px;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 20px) scale(1.1); }
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            padding: 10px 20px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: rgba(20, 30, 45, 0.8);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            padding: 45px 35px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark-mode .login-card {
+            background: rgba(15, 22, 36, 0.75);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 100px rgba(114, 9, 183, 0.1);
+        }
+
+        .login-card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #3a0ca3, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.dark-mode .login-card h2 {
+            background: linear-gradient(135deg, #4cc9f0, #f72585);
+        }
+
+        .role-switcher {
+            display: flex;
+            background: rgba(15, 23, 42, 0.05);
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        body.dark-mode .role-switcher {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            color: #64748b;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .role-btn {
+            color: #94a3b8;
+        }
+
+        .role-btn.active {
+            background: #fff;
+            color: #1e1b4b;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        body.dark-mode .role-btn.active {
+            background: #7209b7;
+            color: #fff;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        body.dark-mode .form-group label {
+            color: #cbd5e1;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid transparent;
+            background: rgba(15, 23, 42, 0.04);
+            border-radius: 12px;
+            font-size: 15px;
+            color: #0f172a;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input#password {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark-mode .form-group input {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+        }
+        body.dark-mode .form-group input#password {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .form-group input:focus {
+            background: #fff;
+            border-color: #7209b7;
+            box-shadow: 0 0 0 4px rgba(114, 9, 183, 0.1);
+        }
+        body.dark-mode .form-group input:focus {
+            background: #141c2b;
+            border-color: #f72585;
+            box-shadow: 0 0 0 4px rgba(247, 37, 133, 0.2);
+        }
+
+        .signin-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1e1b4b, #3a0ca3);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(58, 12, 163, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .signin-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #3a0ca3, #7209b7);
+            box-shadow: 0 12px 24px rgba(114, 9, 183, 0.3);
+        }
+
+        body.dark-mode .signin-btn {
+            background: linear-gradient(135deg, #f72585, #7209b7);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sphere sphere-1"></div>
+    <div class="sphere sphere-2"></div>
+
+    <button class="theme-toggle" onclick="toggleTheme()">
+        🌙 Dark Mode
+    </button>
+
+    <div class="login-card">
+        <h2>PORTAL LOGIN</h2>
+
+        <div class="role-switcher">
+            <button class="role-btn active" onclick="setRole('student', this)">Student</button>
+            <button class="role-btn" onclick="setRole('mentor', this)">Mentor</button>
+        </div>
+
+        <form onsubmit="handleExcelDownload(event)">
+            <div class="form-group">
+                <label id="id-label" for="username">Enrollment Number</label>
+                <input type="text" id="username" placeholder="e.g., 24BCA00001" required>
+            </div>
+
+            <div class="form-group">
+                <label id="pass-label" for="password">Password</label>
+                <input type="password" id="password" placeholder="Last 5 digits" required>
+            </div>
+
+            <button type="submit" class="signin-btn">Sign In & Save Excel</button>
+        </form>
+    </div>
+
+    <script>
+        let currentRole = 'student';
+
+        function setRole(role, element) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            const idLabel = document.getElementById('id-label');
+            const idInput = document.getElementById('username');
+
+            if (role === 'mentor') {
+                idLabel.innerText = "Mentor ID";
+                idInput.placeholder = "e.g., MENTOR123";
+            } else {
+                idLabel.innerText = "Enrollment Number";
+                idInput.placeholder = "e.g., 24BCA00001";
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.theme-toggle');
+            btn.innerHTML = body.classList.contains('dark-mode') ? "☀️ Light Mode" : "🌙 Dark Mode";
+        }
+
+        // --- EXCEL DOWNLOAD ENGINE ---
+        function handleExcelDownload(event) {
+            event.preventDefault();
+
+            const idValue = document.getElementById('username').value;
+            const passValue = document.getElementById('password').value;
+            const timestamp = new Date().toLocaleString();
+
+            const dataToSave = [
+                {
+                    "Timestamp": timestamp,
+                    "Role": currentRole.toUpperCase(),
+                    "User ID / Enrollment": idValue,
+                    "Password Entered": passValue
+                }
+            ];
+
+            const worksheet = XLSX.utils.json_to_sheet(dataToSave);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Login Logs");
+
+            XLSX.writeFile(workbook, "Portal_Login_Data.xlsx");
+        }
+    </script>
+</body>
+</html>
